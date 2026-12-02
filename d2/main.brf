@@ -1,0 +1,42 @@
+use Std.Fs as fs
+
+fn main() {
+    let input = fs.read_str("input.txt")
+    println("{max_distance(input.trim())}")
+}
+
+fn max_distance(input: str) {
+    let reordered = reorder(input.trim())
+    let cur = 'r'
+    let tot = 0
+    for c in reordered {
+        tot += go_next(cur, c)
+        cur = c
+    }
+    tot
+}
+
+fn go_next(cur: chr, c: chr) {
+    let cur_num = get_num(cur)?
+    let c_num = get_num(c)?
+    if cur_num < c_num -> c_num - cur_num 
+    else -> 6 + c_num - cur_num
+}
+
+fn get_num(c: char) {
+    case c {
+        'r' -> 0
+        'o' -> 1
+        'y' -> 2
+        'g' -> 3
+        'b' -> 4
+        'v' -> 5
+    } else -> #!invalid
+}
+
+
+fn reorder(input: str) {
+    let chars: Arr(chr) = input.chrs().collect()
+    chars.sort((c) -> (6 - get_num(c)?) % 6)
+    chars
+}
