@@ -1,0 +1,20 @@
+use {Std.Fs as fs, Collections.HashMap, Collections.BinHeap}
+
+fn main() {
+    let input = fs.read_str("input.txt")?
+    let hm = HashMap(int, int).new()
+    
+    for line in input.lines() -> hm.add(int(line)?).or_default() += 1
+
+    let hp = BinHeap.new()
+
+    for [key, num] in hm {
+        hp.add(reverse([num, key]))
+        if hp.len() > 3 -> hp.pop
+    }
+
+    let res = hp.map(([key, num]) -> num).product()
+
+    println("{res}")
+}
+
