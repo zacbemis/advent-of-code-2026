@@ -1,15 +1,22 @@
 use std::{error::Error, fs};
 
+// roygbv
+
 fn main() -> Result<(), Box<dyn Error>> {
     let input = fs::read_to_string("input.txt")?;
+    println!("{}", max_distance(input.trim()));
+    Ok(())
+}
+
+fn max_distance(input: &str) -> i32 {
+    let reordered = reorder(input.trim());
     let mut cur = 'r';
     let mut tot = 0;
-    for c in input.trim().chars() {
+    for c in reordered.chars() {
         tot += go_next(cur, c);
         cur = c;
     }
-    println!("{tot}");
-    Ok(())
+    tot
 }
 
 fn go_next(cur: char, c: char) -> i32 {
@@ -31,5 +38,29 @@ fn get_num(c: char) -> i32 {
         'b' => 4,
         'v' => 5,
         _ => panic!("invalid"),
+    }
+}
+
+fn reorder(input: &str) -> String {
+    let mut chars: Vec<char> = input.chars().collect();
+    chars.sort_by_key(|c| (6 - get_num(*c)) % 6);
+    chars.into_iter().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_max_distance() {
+        let cases = [
+            ("vrvbvg", 33),
+            ("groovyyoyo", 55),
+            ("roygbvroygbvroygbv", 103),
+        ];
+
+        for (input, expected) in cases {
+            assert_eq!(max_distance(input), expected, "Input: {input}");
+        }
     }
 }
